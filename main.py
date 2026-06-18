@@ -94,7 +94,7 @@ def evaluate_state(state: GameState):
             eta += map_graph[current][next_node]
             current = next_node
 
-    if state.vehicle.shelf_life < eta:
+    if state.vehicle.shelf_life <= eta:
         return -100 - (eta - state.vehicle.shelf_life)
 
     if state.vehicle.shelf_life <= 0:
