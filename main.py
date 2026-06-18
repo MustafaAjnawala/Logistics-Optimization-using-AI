@@ -86,10 +86,25 @@ class GameState:
 def evaluate_state(state: GameState):
     if state.delivered:
         return 100 - state.cost
+
+    eta = 0
+    if len(state.remaining_path) > 0:
+        current = state.current_node
+        for next_node in state.remaining_path:
+            eta += map_graph[current][next_node]
+            current = next_node
+
+    if state.vehicle.shelf_life <= eta:
+        return -100 - (eta - state.vehicle.shelf_life)
+
     if state.vehicle.shelf_life <= 0:
-        return -100
+        return -100 + state.vehicle.shelf_life
+
     dist_penalty = len(state.remaining_path) * 10
-    spoilage_risk = max(0, 50 - state.vehicle.shelf_life)
+
+    original_shelf_life = ITEM_SHELF_LIFE.get(state.vehicle.item, 50)
+    spoilage_risk = max(0, original_shelf_life - state.vehicle.shelf_life)
+
     disruption_penalty = len(state.disruptions) * 5
     return 50 - dist_penalty - spoilage_risk - disruption_penalty
 
